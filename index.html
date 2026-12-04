@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Check-in Kehadiran Makmal E14</title>
+    <title>Check-in Kehadiran Makmal E14 - DFK20013</title>
     <style>
         :root {
             --primary: #1e40af;
@@ -35,7 +35,54 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.08);
             border: 1px solid #e2e8f0;
         }
-        /* Header Info */
+
+        /* Header Maklumat Kursus (Susunan Satu Lajur Atas ke Bawah) */
+        .course-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+            color: #ffffff;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 6px rgba(30, 58, 138, 0.2);
+        }
+        .course-row {
+            display: flex;
+            align-items: baseline;
+        }
+        .course-label {
+            font-weight: 700;
+            color: #bfdbfe;
+            width: 155px;
+            flex-shrink: 0;
+        }
+        .course-value {
+            font-weight: 500;
+            color: #ffffff;
+        }
+
+        /* Kotak Peringatan */
+        .warning-banner {
+            background-color: #fef2f2;
+            border-left: 5px solid #dc2626;
+            border-top: 1px solid #fecaca;
+            border-right: 1px solid #fecaca;
+            border-bottom: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Header Info Makmal & Tarikh */
         .header-grid {
             display: flex;
             flex-wrap: wrap;
@@ -288,12 +335,48 @@
             color: white;
         }
         .btn-reset:hover { background-color: #dc2626; }
+
+        /* Footer */
+        footer {
+            margin-top: 25px;
+            padding-top: 12px;
+            border-top: 1px solid #cbd5e1;
+            text-align: center;
+            font-size: 0.82rem;
+            color: #64748b;
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <!-- Bahagian Atas (Header) -->
+    <!-- Header Maklumat Kursus (Susunan Atas ke Bawah) -->
+    <div class="course-header">
+        <div class="course-row">
+            <span class="course-label">Sesi</span>
+            <span class="course-value">: S2 2026/2027</span>
+        </div>
+        <div class="course-row">
+            <span class="course-label">Kursus</span>
+            <span class="course-value">: DFK20013 Web Design Technology</span>
+        </div>
+        <div class="course-row">
+            <span class="course-label">Pensyarah Kursus</span>
+            <span class="course-value">: Ts. Shu Haila binti Mohd Yusof</span>
+        </div>
+        <div class="course-row">
+            <span class="course-label">Program/Kelas</span>
+            <span class="course-value">: DIT 2C</span>
+        </div>
+    </div>
+
+    <!-- Peringatan Kehadiran -->
+    <div class="warning-banner">
+        <span>⚠️ PERINGATAN:</span>
+        <span>Hanya pelajar yang hadir secara bersemuka sahaja dibenarkan mengemas kini kedudukan. Dilarang sama sekali mengisi kehadiran bagi pihak rakan yang tidak hadir (absent).</span>
+    </div>
+
+    <!-- Bahagian Atas (Header Makmal & Tarikh) -->
     <div class="header-grid">
         <div class="info-box">
             <span>VENUE:</span>
@@ -317,8 +400,7 @@
             <div class="count-display">
                 Jumlah Pelajar Hadir: <span class="count-number" id="presentCount">0</span> / <span id="totalCount">34</span>
             </div>
-            <!-- TUKAR LINK GOOGLE FORM DI BAWAH -->
-            <a href="https://forms.google.com" target="_blank" class="mc-btn">
+            <a href="https://drive.google.com/drive/folders/1CsC3TKCCl9cye7npQS5e0nFkynxZr7u4?usp=sharing" target="_blank" rel="noopener noreferrer" class="mc-btn">
                 📁 Salinan MC /<br>Surat Kebenaran
             </a>
         </div>
@@ -361,12 +443,20 @@
 
     <!-- Butang Tindakan -->
     <div class="controls">
-        <button class="btn-copy" onclick="copyExcelGrid()">📊 Salin Jadual ke Excel (Grid & Warna)</button>
+        <button class="btn-copy" onclick="copyExcelGrid()">📊 Salin Jadual & Buka Google Sheets</button>
         <button class="btn-reset" onclick="resetSeats()">🔄 Reset Kelas Baru</button>
     </div>
+
+    <!-- Footer Copyright -->
+    <footer>
+        &copy; 2026/2027 Ts. Shu Haila binti Mohd Yusof &bull; DFK20013 Web Design Technology (DIT 2C). Hak Cipta Terpelihara.
+    </footer>
 </div>
 
 <script>
+    const GOOGLE_SHEET_URL = "https://docs.google.com/spreadsheets/d/1FuARgUKJoOUamTfiLz-ZVbA3dwN2YCRmmp4cSevchqc/edit?usp=sharing";
+    const MC_FOLDER_URL = "https://drive.google.com/drive/folders/1CsC3TKCCl9cye7npQS5e0nFkynxZr7u4?usp=sharing";
+
     const rawNames = [
         "ADAM ARIF BIN FADZLI ARIF",
         "AFIQAH HUMAIRA BINTI HASMYNOR",
@@ -404,7 +494,6 @@
         "TENGKU HADIF AMZAR BIN TENGKU MOHD ALLAMIN"
     ];
 
-    // Proses nama & tentukan jantina (L = Lelaki, P = Perempuan)
     function parseStudent(fullName) {
         const isFemale = /\b(?:BINTI|A\/P)\b/i.test(fullName);
         let shortName = fullName.split(/\s+(?:BIN|BINTI|A\/L|A\/P)\b/i)[0].trim();
@@ -574,14 +663,12 @@
         }
     }
 
-    // Jana jadual HTML dengan susun atur sel Excel (Lajur A hingga K) & salin terus ke Clipboard
     async function copyExcelGrid() {
         const rawDate = document.getElementById('datePicker').value;
         const formattedDate = rawDate ? rawDate.split('-').reverse().join('/') : '-';
         const day = document.getElementById('daySelect').value;
         const present = document.getElementById('presentCount').textContent;
 
-        // Ambil nama dalam setiap blok (Blok 0: seat 0-13, Blok 1: seat 14-27, Blok 2: seat 28-41)
         const getSeatVal = (blockIdx, rowIdx, colIdx) => {
             const seatNum = (blockIdx * 14) + (rowIdx * 2) + colIdx;
             const el = document.getElementById(`seat-${seatNum}`);
@@ -592,12 +679,29 @@
         document.querySelectorAll('.seat select').forEach(s => { if (s.value) selectedSet.add(s.value); });
         const absentList = allStudents.filter(s => !selectedSet.has(s.name)).map(s => s.name);
 
-        // Bina jadual HTML yang menyerupai grid Excel anda (Lajur A - K)
         let html = `<table border="0" style="border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11pt;">
+            <tr>
+                <td style="font-weight:bold;">Sesi:</td>
+                <td colspan="10">S2 2026/2027</td>
+            </tr>
+            <tr>
+                <td style="font-weight:bold;">Kursus:</td>
+                <td colspan="10">DFK20013 Web Design Technology</td>
+            </tr>
+            <tr>
+                <td style="font-weight:bold;">Pensyarah Kursus:</td>
+                <td colspan="10">Ts. Shu Haila binti Mohd Yusof</td>
+            </tr>
+            <tr>
+                <td style="font-weight:bold;">Program/Kelas:</td>
+                <td colspan="10">DIT 2C</td>
+            </tr>
+            <tr><td colspan="11"></td></tr>
             <tr>
                 <td style="font-weight:bold;">VENUE:</td>
                 <td style="font-weight:bold;">Makmal E14</td>
-                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                <td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                <td colspan="2"><a href="${MC_FOLDER_URL}">Salinan MC / Surat Kebenaran</a></td>
             </tr>
             <tr>
                 <td style="font-weight:bold;">DATE:</td>
@@ -619,7 +723,6 @@
                 <td></td>
             </tr>`;
 
-        // 7 Baris Tempat Duduk (Selari dengan senarai ABSENT di Lajur J)
         for (let r = 0; r < rowsPerBlock; r++) {
             html += `<tr>`;
             for (let b = 0; b < totalBlocks; b++) {
@@ -631,40 +734,31 @@
                     }
                     html += `<td style="border: 1px solid #000000; background-color: ${bg}; text-align: center; padding: 4px 8px; width: 130px;">${name}</td>`;
                 }
-                // Lajur pemisah kosong di antara blok (Lajur C dan Lajur F)
                 if (b < totalBlocks - 1) {
                     html += `<td style="width: 30px;"></td>`;
                 }
             }
-            // Lajur I (pemisah) dan Lajur J (Nama Absent)
             const absentName = absentList[r] || '';
             html += `<td></td><td colspan="2" style="color:#7f1d1d;">${absentName}</td></tr>`;
         }
 
-        // Jika senarai absent lebih daripada 7 orang, sambung pada baris berikutnya di Lajur J
         let extraIndex = rowsPerBlock;
-        
-        // Baris pemisah sebelum Meja Pensyarah
         html += `<tr><td colspan="9"></td><td colspan="2" style="color:#7f1d1d;">${absentList[extraIndex++] || ''}</td></tr>`;
-        
-        // Baris Meja Pensyarah
         html += `<tr>
             <td style="border: 2px solid #000000; font-weight: bold; color: #d946ef; text-align: center; padding: 6px;">MEJA PENSYARAH</td>
             <td colspan="8"></td>
             <td colspan="2" style="color:#7f1d1d;">${absentList[extraIndex++] || ''}</td>
         </tr>`;
 
-        // Baki senarai absent jika masih ada
         while (extraIndex < absentList.length) {
             html += `<tr><td colspan="9"></td><td colspan="2" style="color:#7f1d1d;">${absentList[extraIndex++]}</td></tr>`;
         }
 
         html += `</table>`;
 
-        // Salin format HTML (untuk Excel/Sheets) & Teks Biasa (untuk WhatsApp/Notepad)
         try {
             const blobHtml = new Blob([html], { type: 'text/html' });
-            const plainText = `KEHADIRAN MAKMAL E14 (${formattedDate} - ${day})\nHadir: ${present}/${allStudents.length}\nAbsent:\n${absentList.join('\n')}`;
+            const plainText = `KEHADIRAN MAKMAL E14 - DFK20013 (${formattedDate} - ${day})\nHadir: ${present}/${allStudents.length}\nAbsent:\n${absentList.join('\n')}`;
             const blobText = new Blob([plainText], { type: 'text/plain' });
 
             await navigator.clipboard.write([
@@ -673,9 +767,11 @@
                     'text/plain': blobText
                 })
             ]);
-            alert("Jadual berjaya disalin!\n\nBuka Excel / Google Sheets, klik pada sel A1, dan tekan Ctrl+V (Paste). Susun atur meja dan warna pink/biru akan terus terpapar.");
+
+            window.open(GOOGLE_SHEET_URL, '_blank');
         } catch (err) {
-            alert("Pelayar anda menyekat salinan HTML automatik. Sila gunakan pelayar Chrome/Edge terkini.");
+            alert("Pelayar menyekat salinan automatik, namun pautan Google Sheets akan dibuka.");
+            window.open(GOOGLE_SHEET_URL, '_blank');
         }
     }
 
