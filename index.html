@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check-in Kehadiran Makmal E14</title>
+    <style>
+        :root {
+            --primary: #1e40af;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #64748b;
+            --danger: #dc2626;
+            --female-bg: #fce7f3;
+            --female-border: #f472b6;
+            --male-bg: #dbeafe;
+            --male-border: #60a5fa;
+        }
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            margin: 0;
+            padding: 15px;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 1150px;
+            margin: auto;
+            background: var(--card);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: 1px solid #e2e8f0;
+        }
+        /* Header Info */
+        .header-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+        .info-box {
+            display: grid;
+            grid-template-columns: auto auto;
+            gap: 8px 15px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            align-items: center;
+        }
+        .date-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .date-controls input[type="date"],
+        .date-controls select {
+            padding: 5px 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+        }
+        .date-controls input[type="date"] {
+            color: var(--danger);
+        }
+        .date-controls select {
+            color: #0f172a;
+        }
+        .stats-box {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .count-display {
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: #eff6ff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid #bfdbfe;
+        }
+        .count-number {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-left: 8px;
+        }
+        .mc-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #e2e8f0;
+            color: #1d4ed8;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            transition: 0.2s;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        .mc-btn:hover {
+            background-color: #cbd5e1;
+        }
+
+        /* Legend Jantina */
+        .legend-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .legend-box {
+            width: 16px;
+            height: 16px;
+            border: 1px solid #64748b;
+            border-radius: 3px;
+        }
+
+        /* Layout Utama: Pelan Makmal & Senarai Absent */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 2.3fr 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+        @media (max-width: 850px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Pelan Lantai Makmal */
+        .lab-floor {
+            border: 1px solid #cbd5e1;
+            padding: 15px;
+            border-radius: 8px;
+            background: #fff;
+        }
+        .door-label {
+            color: #d946ef;
+            font-weight: bold;
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+        .desks-wrapper {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 600px) {
+            .desks-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+        .desk-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border: 1px solid #000;
+            background-color: #ffffff;
+        }
+        .seat {
+            height: 38px;
+            border: 1px solid #64748b;
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 2px;
+            transition: background-color 0.2s;
+        }
+        .seat select {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            text-align-last: center;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #0f172a;
+            cursor: pointer;
+            outline: none;
+        }
+        .seat select:focus {
+            background-color: rgba(254, 240, 138, 0.5);
+        }
+        /* Warna Mengikut Jantina */
+        .seat.male {
+            background-color: var(--male-bg);
+            border-color: var(--male-border);
+        }
+        .seat.female {
+            background-color: var(--female-bg);
+            border-color: var(--female-border);
+        }
+
+        .lecturer-desk {
+            width: 140px;
+            border: 2px solid #000;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            color: #d946ef;
+            font-size: 0.95rem;
+            margin-top: 10px;
+            background-color: #ffffff;
+        }
+
+        /* Panel Absent */
+        .absent-panel {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .absent-title {
+            color: var(--danger);
+            font-weight: bold;
+            text-decoration: underline;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+        }
+        .absent-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 380px;
+            overflow-y: auto;
+        }
+        .absent-list li {
+            padding: 6px 8px;
+            border-bottom: 1px dashed #fca5a5;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #7f1d1d;
+        }
+        .absent-list li:last-child {
+            border-bottom: none;
+        }
+
+        /* Butang Kawalan Pensyarah */
+        .controls {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        button {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+        .btn-copy {
+            background-color: #059669;
+            color: white;
+        }
+        .btn-copy:hover { background-color: #047857; }
+        .btn-reset {
+            background-color: #ef4444;
+            color: white;
+        }
+        .btn-reset:hover { background-color: #dc2626; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Bahagian Atas (Header) -->
+    <div class="header-grid">
+        <div class="info-box">
+            <span>VENUE:</span>
+            <span>Makmal E14</span>
+            <span>DATE:</span>
+            <div class="date-controls">
+                <input type="date" id="datePicker" onchange="syncDayFromDate(); saveMeta();">
+                <select id="daySelect" onchange="saveMeta()">
+                    <option value="MONDAY">MONDAY</option>
+                    <option value="TUESDAY">TUESDAY</option>
+                    <option value="WEDNESDAY">WEDNESDAY</option>
+                    <option value="THURSDAY">THURSDAY</option>
+                    <option value="FRIDAY">FRIDAY</option>
+                    <option value="SATURDAY">SATURDAY</option>
+                    <option value="SUNDAY">SUNDAY</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="stats-box">
+            <div class="count-display">
+                Jumlah Pelajar Hadir: <span class="count-number" id="presentCount">0</span> / <span id="totalCount">34</span>
+            </div>
+            <!-- TUKAR LINK GOOGLE FORM DI BAWAH -->
+            <a href="https://forms.google.com" target="_blank" class="mc-btn">
+                📁 Salinan MC /<br>Surat Kebenaran
+            </a>
+        </div>
+    </div>
+
+    <!-- Petunjuk Warna Jantina -->
+    <div class="legend-bar">
+        <div class="legend-item">
+            <span class="legend-box" style="background-color: #dbeafe;"></span> Lelaki (Biru)
+        </div>
+        <div class="legend-item">
+            <span class="legend-box" style="background-color: #fce7f3;"></span> Perempuan (Pink)
+        </div>
+        <div class="legend-item">
+            <span class="legend-box" style="background-color: #ffffff;"></span> Kosong
+        </div>
+    </div>
+
+    <!-- Bahagian Utama -->
+    <div class="main-layout">
+        <!-- Pelan Kedudukan Makmal -->
+        <div class="lab-floor">
+            <div class="door-label">|Pintu Masuk|</div>
+            
+            <div class="desks-wrapper" id="desksContainer">
+                <!-- Meja dijana oleh JavaScript -->
+            </div>
+
+            <div class="lecturer-desk">
+                MEJA<br>PENSYARAH
+            </div>
+        </div>
+
+        <!-- Senarai Tidak Hadir (Absent) -->
+        <div class="absent-panel">
+            <h3 class="absent-title">ABSENT (<span id="absentCount">0</span>):</h3>
+            <ul class="absent-list" id="absentList"></ul>
+        </div>
+    </div>
+
+    <!-- Butang Tindakan -->
+    <div class="controls">
+        <button class="btn-copy" onclick="copyExcelGrid()">📊 Salin Jadual ke Excel (Grid & Warna)</button>
+        <button class="btn-reset" onclick="resetSeats()">🔄 Reset Kelas Baru</button>
+    </div>
+</div>
+
+<script>
+    const rawNames = [
+        "ADAM ARIF BIN FADZLI ARIF",
+        "AFIQAH HUMAIRA BINTI HASMYNOR",
+        "EISHAMY BASYIRAH BINTI MOHAMED SAUKHI",
+        "ELANGKOVAN A/L RAVI",
+        "MUHAMAD IRSYAD ILHAM BIN AZMAN",
+        "MUHAMAD NAZRI BIN MOHAMED",
+        "MUHAMMAD ADAM LAIS BIN MOHD FAIZAL",
+        "MUHAMMAD EIRFAN REIFQY BIN JUNAIDY",
+        "MUHAMMAD HABIBULLAH BIN KHAIRUL ANUAR",
+        "MUHAMMAD HADIF IZZ BIN HARDY IRWAN",
+        "MUHAMMAD HAZIQ ANIQ BIN MOHD FADLI",
+        "MUHAMMAD HAZIQ BIN ROHIZAT",
+        "MUHAMMAD IRFAN BIN SHAIFULDIN",
+        "MUHAMMAD SHAKIRUL AIDIE BIN RAHAMAN",
+        "MUHAMMAD YUSUF BIN JAMALUDDIN",
+        "NARVITHA A/P SIVA SUBRAMANIAM",
+        "NESHAKAR A/L MURALI",
+        "NISHANT SINGH A/L RAJSINGH",
+        "NORSHAZILA NATASHA BINTI MOHD ASRAN",
+        "NUR ‘ALYA BASYIRAH BINTI MOHAMAD BASRI",
+        "NUR ARYANA SAFINA BINTI ZAIN AZAHARI",
+        "NUR DAMIA FATEHAH BINTI MOHD AZDHAR",
+        "NUR NAJLA ILHAMI BINTI LATIFF",
+        "NUR NAJWA BINTI MUSLIMIN",
+        "NUR SHAMIMI ALISHA BINTI MOHD SHUKRI",
+        "NURESH EDIANA BINTI BAHAROM",
+        "NURUL INTAN ADRIANNA BINTI ROSIHAN",
+        "NURUL IZAHANI AZ ZAHRA BINTI MOHAMMAD ADIB",
+        "PREYAASINI A/P JEEVAN",
+        "RADIN DANISH AZFAR BIN RADIN MUHAMMAD HILMAN",
+        "SHUBALINI A/P PECHEMUTHU",
+        "SYAFIQ BIN AZIZAN",
+        "SYARFA' ALAYNA BINTI MOHAMAD AMAN",
+        "TENGKU HADIF AMZAR BIN TENGKU MOHD ALLAMIN"
+    ];
+
+    // Proses nama & tentukan jantina (L = Lelaki, P = Perempuan)
+    function parseStudent(fullName) {
+        const isFemale = /\b(?:BINTI|A\/P)\b/i.test(fullName);
+        let shortName = fullName.split(/\s+(?:BIN|BINTI|A\/L|A\/P)\b/i)[0].trim();
+        shortName = shortName.replace(/^(?:NUR|TENGKU|MUHAMMAD|MUHAMAD)\s+/i, '').trim();
+        
+        const formattedName = shortName.toLowerCase().replace(/(^|[\s‘'’\-])([a-z])/g, (match, sep, char) => {
+            return sep + char.toUpperCase();
+        });
+
+        return {
+            name: formattedName,
+            gender: isFemale ? 'P' : 'L'
+        };
+    }
+
+    const allStudents = rawNames.map(parseStudent).sort((a, b) => a.name.localeCompare(b.name));
+    const genderMap = {};
+    allStudents.forEach(s => genderMap[s.name] = s.gender);
+
+    const totalBlocks = 3;
+    const rowsPerBlock = 7;
+    const colsPerBlock = 2;
+
+    function initDateAndDay() {
+        const savedMeta = JSON.parse(localStorage.getItem('makmalE14_meta') || '{}');
+        const datePicker = document.getElementById('datePicker');
+        const daySelect = document.getElementById('daySelect');
+
+        if (savedMeta.date) {
+            datePicker.value = savedMeta.date;
+        } else {
+            datePicker.value = new Date().toISOString().split('T')[0];
+        }
+
+        if (savedMeta.day) {
+            daySelect.value = savedMeta.day;
+        } else {
+            syncDayFromDate();
+        }
+
+        document.getElementById('totalCount').textContent = allStudents.length;
+    }
+
+    function syncDayFromDate() {
+        const dateVal = document.getElementById('datePicker').value;
+        if (!dateVal) return;
+        const [y, m, d] = dateVal.split('-').map(Number);
+        const dateObj = new Date(y, m - 1, d);
+        const days = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+        document.getElementById('daySelect').value = days[dateObj.getDay()];
+    }
+
+    function saveMeta() {
+        localStorage.setItem('makmalE14_meta', JSON.stringify({
+            date: document.getElementById('datePicker').value,
+            day: document.getElementById('daySelect').value
+        }));
+    }
+
+    function renderDesks() {
+        const container = document.getElementById('desksContainer');
+        container.innerHTML = '';
+        let seatIndex = 0;
+
+        for (let b = 0; b < totalBlocks; b++) {
+            const colDiv = document.createElement('div');
+            colDiv.className = 'desk-column';
+
+            for (let r = 0; r < rowsPerBlock * colsPerBlock; r++) {
+                const seatDiv = document.createElement('div');
+                seatDiv.className = 'seat';
+
+                const select = document.createElement('select');
+                select.id = `seat-${seatIndex}`;
+                select.onchange = updateAttendance;
+                
+                seatDiv.appendChild(select);
+                colDiv.appendChild(seatDiv);
+                seatIndex++;
+            }
+            container.appendChild(colDiv);
+        }
+
+        loadSavedData();
+        updateAttendance();
+    }
+
+    function updateAttendance() {
+        const selects = document.querySelectorAll('.seat select');
+        const selectedStudents = new Set();
+
+        selects.forEach(sel => {
+            const seatBox = sel.parentElement;
+            seatBox.classList.remove('male', 'female');
+
+            if (sel.value) {
+                selectedStudents.add(sel.value);
+                if (genderMap[sel.value] === 'P') {
+                    seatBox.classList.add('female');
+                } else {
+                    seatBox.classList.add('male');
+                }
+            }
+        });
+
+        selects.forEach(sel => {
+            const currentVal = sel.value;
+            sel.innerHTML = '<option value="">-- Pilih --</option>';
+            
+            allStudents.forEach(student => {
+                if (!selectedStudents.has(student.name) || student.name === currentVal) {
+                    const opt = document.createElement('option');
+                    opt.value = student.name;
+                    opt.textContent = student.name;
+                    if (student.name === currentVal) opt.selected = true;
+                    sel.appendChild(opt);
+                }
+            });
+        });
+
+        const absentStudents = allStudents.filter(s => !selectedStudents.has(s.name));
+        document.getElementById('presentCount').textContent = selectedStudents.size;
+        document.getElementById('absentCount').textContent = absentStudents.length;
+
+        const absentListEl = document.getElementById('absentList');
+        absentListEl.innerHTML = '';
+        if (absentStudents.length === 0) {
+            absentListEl.innerHTML = '<li style="color:#15803d; font-weight:bold;">Semua pelajar hadir! 🎉</li>';
+        } else {
+            absentStudents.forEach((student, idx) => {
+                const li = document.createElement('li');
+                li.textContent = `${idx + 1}. ${student.name}`;
+                absentListEl.appendChild(li);
+            });
+        }
+
+        saveData();
+    }
+
+    function saveData() {
+        const data = {};
+        document.querySelectorAll('.seat select').forEach(sel => {
+            if (sel.value) data[sel.id] = sel.value;
+        });
+        localStorage.setItem('makmalE14_attendance', JSON.stringify(data));
+    }
+
+    function loadSavedData() {
+        const saved = JSON.parse(localStorage.getItem('makmalE14_attendance') || '{}');
+        Object.keys(saved).forEach(seatId => {
+            const sel = document.getElementById(seatId);
+            if (sel) {
+                const opt = document.createElement('option');
+                opt.value = saved[seatId];
+                opt.textContent = saved[seatId];
+                opt.selected = true;
+                sel.appendChild(opt);
+            }
+        });
+    }
+
+    function resetSeats() {
+        if (confirm("Adakah anda pasti mahu memadam semua rekod tempat duduk untuk kelas baru?")) {
+            localStorage.removeItem('makmalE14_attendance');
+            document.querySelectorAll('.seat select').forEach(sel => sel.value = '');
+            updateAttendance();
+        }
+    }
+
+    // Jana jadual HTML dengan susun atur sel Excel (Lajur A hingga K) & salin terus ke Clipboard
+    async function copyExcelGrid() {
+        const rawDate = document.getElementById('datePicker').value;
+        const formattedDate = rawDate ? rawDate.split('-').reverse().join('/') : '-';
+        const day = document.getElementById('daySelect').value;
+        const present = document.getElementById('presentCount').textContent;
+
+        // Ambil nama dalam setiap blok (Blok 0: seat 0-13, Blok 1: seat 14-27, Blok 2: seat 28-41)
+        const getSeatVal = (blockIdx, rowIdx, colIdx) => {
+            const seatNum = (blockIdx * 14) + (rowIdx * 2) + colIdx;
+            const el = document.getElementById(`seat-${seatNum}`);
+            return el ? el.value : '';
+        };
+
+        const selectedSet = new Set();
+        document.querySelectorAll('.seat select').forEach(s => { if (s.value) selectedSet.add(s.value); });
+        const absentList = allStudents.filter(s => !selectedSet.has(s.name)).map(s => s.name);
+
+        // Bina jadual HTML yang menyerupai grid Excel anda (Lajur A - K)
+        let html = `<table border="0" style="border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11pt;">
+            <tr>
+                <td style="font-weight:bold;">VENUE:</td>
+                <td style="font-weight:bold;">Makmal E14</td>
+                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+            </tr>
+            <tr>
+                <td style="font-weight:bold;">DATE:</td>
+                <td style="font-weight:bold; color:#dc2626;">${formattedDate}</td>
+                <td style="font-weight:bold;">${day}</td>
+                <td></td><td></td><td></td>
+                <td style="font-weight:bold;">Jumlah Pelajar</td>
+                <td style="font-weight:bold; color:#1e40af; text-align:center;">${present}</td>
+                <td></td><td></td><td></td>
+            </tr>
+            <tr>
+                <td colspan="8" style="border-bottom: 2px solid #000;"></td>
+                <td></td><td></td><td></td>
+            </tr>
+            <tr>
+                <td style="font-weight:bold; color:#d946ef;">|Pintu Masuk|</td>
+                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                <td style="font-weight:bold; color:#dc2626; text-decoration:underline;">ABSENT:</td>
+                <td></td>
+            </tr>`;
+
+        // 7 Baris Tempat Duduk (Selari dengan senarai ABSENT di Lajur J)
+        for (let r = 0; r < rowsPerBlock; r++) {
+            html += `<tr>`;
+            for (let b = 0; b < totalBlocks; b++) {
+                for (let c = 0; c < colsPerBlock; c++) {
+                    const name = getSeatVal(b, r, c);
+                    let bg = '#ffffff';
+                    if (name) {
+                        bg = genderMap[name] === 'P' ? '#fce7f3' : '#dbeafe';
+                    }
+                    html += `<td style="border: 1px solid #000000; background-color: ${bg}; text-align: center; padding: 4px 8px; width: 130px;">${name}</td>`;
+                }
+                // Lajur pemisah kosong di antara blok (Lajur C dan Lajur F)
+                if (b < totalBlocks - 1) {
+                    html += `<td style="width: 30px;"></td>`;
+                }
+            }
+            // Lajur I (pemisah) dan Lajur J (Nama Absent)
+            const absentName = absentList[r] || '';
+            html += `<td></td><td colspan="2" style="color:#7f1d1d;">${absentName}</td></tr>`;
+        }
+
+        // Jika senarai absent lebih daripada 7 orang, sambung pada baris berikutnya di Lajur J
+        let extraIndex = rowsPerBlock;
+        
+        // Baris pemisah sebelum Meja Pensyarah
+        html += `<tr><td colspan="9"></td><td colspan="2" style="color:#7f1d1d;">${absentList[extraIndex++] || ''}</td></tr>`;
+        
+        // Baris Meja Pensyarah
+        html += `<tr>
+            <td style="border: 2px solid #000000; font-weight: bold; color: #d946ef; text-align: center; padding: 6px;">MEJA PENSYARAH</td>
+            <td colspan="8"></td>
+            <td colspan="2" style="color:#7f1d1d;">${absentList[extraIndex++] || ''}</td>
+        </tr>`;
+
+        // Baki senarai absent jika masih ada
+        while (extraIndex < absentList.length) {
+            html += `<tr><td colspan="9"></td><td colspan="2" style="color:#7f1d1d;">${absentList[extraIndex++]}</td></tr>`;
+        }
+
+        html += `</table>`;
+
+        // Salin format HTML (untuk Excel/Sheets) & Teks Biasa (untuk WhatsApp/Notepad)
+        try {
+            const blobHtml = new Blob([html], { type: 'text/html' });
+            const plainText = `KEHADIRAN MAKMAL E14 (${formattedDate} - ${day})\nHadir: ${present}/${allStudents.length}\nAbsent:\n${absentList.join('\n')}`;
+            const blobText = new Blob([plainText], { type: 'text/plain' });
+
+            await navigator.clipboard.write([
+                new ClipboardItem({
+                    'text/html': blobHtml,
+                    'text/plain': blobText
+                })
+            ]);
+            alert("Jadual berjaya disalin!\n\nBuka Excel / Google Sheets, klik pada sel A1, dan tekan Ctrl+V (Paste). Susun atur meja dan warna pink/biru akan terus terpapar.");
+        } catch (err) {
+            alert("Pelayar anda menyekat salinan HTML automatik. Sila gunakan pelayar Chrome/Edge terkini.");
+        }
+    }
+
+    initDateAndDay();
+    renderDesks();
+</script>
+
+</body>
+</html>
